@@ -1,12 +1,11 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034
 
 # shellcheck source=test/scroll_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/scroll_helpers.bash"
 
 @test "scroll - the version is read from tmux -V, next and rc builds included" {
   # Arrange
-  local script='for v in "tmux 3.6" "tmux next-3.7" "tmux 3.5a" "tmux master"; do printf "[%s]" "$(scroll_revamped_parse_version "${v}")"; done'
+  local script="for v in \"tmux 3.6\" \"tmux next-3.7\" \"tmux 3.5a\" \"tmux master\"; do printf \"[%s]\" \"\$(scroll_revamped_parse_version \"\${v}\")\"; done"
 
   # Act
   lib_run scroll "${script}"
@@ -17,7 +16,7 @@ source "${BATS_TEST_DIRNAME:-.}/scroll_helpers.bash"
 
 @test "scroll - version_ge compares major and minor numbers" {
   # Arrange
-  local script='for p in "3.2 3.2" "3.10 3.2" "4.0 3.9" "3.1 3.2" "2.9 3.0" "x 3.2" ""; do set -- ${p}; if scroll_revamped_version_ge "${1:-}" "${2:-}"; then printf y; else printf n; fi; done'
+  local script="for p in \"3.2 3.2\" \"3.10 3.2\" \"4.0 3.9\" \"3.1 3.2\" \"2.9 3.0\" \"x 3.2\" \"\"; do set -- \${p}; if scroll_revamped_version_ge \"\${1:-}\" \"\${2:-}\"; then printf y; else printf n; fi; done"
 
   # Act
   lib_run scroll "${script}"
@@ -28,7 +27,7 @@ source "${BATS_TEST_DIRNAME:-.}/scroll_helpers.bash"
 
 @test "scroll - a speed is a positive whole number or nothing" {
   # Arrange
-  local script='for s in 3 10 0 07 -1 x ""; do printf "[%s]" "$(scroll_revamped_valid_speed "${s}")"; done'
+  local script="for s in 3 10 0 07 -1 x \"\"; do printf \"[%s]\" \"\$(scroll_revamped_valid_speed \"\${s}\")\"; done"
 
   # Act
   lib_run scroll "${script}"
@@ -235,10 +234,10 @@ source "${BATS_TEST_DIRNAME:-.}/scroll_helpers.bash"
 
 @test "scroll - the tool path is quoted for sh inside a tmux double-quoted string" {
   # Arrange
-  export PROBE_LIB='/tmp/it'"'"'s "a" $x #1\b/lib'
+  export PROBE_LIB='/tmp/it'"'s \"a\" \$x #1\\b/lib"
 
   # Act
-  lib_run scroll 'REVAMPED_LIB="${PROBE_LIB}"; scroll_revamped_tool'
+  lib_run scroll "REVAMPED_LIB=\"\${PROBE_LIB}\"; scroll_revamped_tool"
 
   # Assert
   [[ "${output}" == "'/tmp/it'\\\\''s \\\"a\\\" \\\$x ##1\\\\b/bin/scroll-revamped'" ]]
@@ -249,7 +248,7 @@ source "${BATS_TEST_DIRNAME:-.}/scroll_helpers.bash"
   export SCROLL_REVAMPED_SMOOTH=on
 
   # Act
-  lib_run scroll 'scroll_revamped_load; printf "[%s]\n" "${SCROLL_REVAMPED_S_smooth}"'
+  lib_run scroll "scroll_revamped_load; printf \"[%s]\\n\" \"\${SCROLL_REVAMPED_S_smooth}\""
 
   # Assert
   [[ "${output}" == "[on]" ]]

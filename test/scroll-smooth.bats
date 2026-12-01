@@ -1,5 +1,4 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034
 
 # shellcheck source=test/scroll_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/scroll_helpers.bash"

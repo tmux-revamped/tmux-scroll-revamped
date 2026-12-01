@@ -1,11 +1,11 @@
 #!/bin/sh
 [ -n "${ZSH_VERSION:-}" ] && emulate sh
-set -eu
+set -u
 
 scroll_revamped_self="$0"
 case "${scroll_revamped_self}" in
 */*) ;;
-*) scroll_revamped_self="$(command -v -- "${scroll_revamped_self}")" ;;
+*) scroll_revamped_self="$(command -v -- "${scroll_revamped_self}")" || exit ;;
 esac
 scroll_revamped_lib="$(cd "${scroll_revamped_self%/*}/../lib" && pwd)" || exit 1
 for scroll_revamped_inherited in $(env | sed -n -e 's/^\(REVAMPED_[A-Za-z0-9_]*\)=.*/\1/p' -e 's/^\(SCROLL_REVAMPED_[A-Za-z0-9_]*_LOADED\)=.*/\1/p'); do
@@ -17,25 +17,25 @@ done
 REVAMPED_LIB="${scroll_revamped_lib}"
 
 # shellcheck source=SCRIPTDIR/../lib/core.sh
-. "${REVAMPED_LIB}/core.sh"
+. "${REVAMPED_LIB}/core.sh" || exit
+# shellcheck source=SCRIPTDIR/../lib/state.sh
+. "${REVAMPED_LIB}/state.sh" || exit
 # shellcheck source=SCRIPTDIR/../lib/scroll.sh
-. "${REVAMPED_LIB}/scroll.sh"
+. "${REVAMPED_LIB}/scroll.sh" || exit
 
 scroll_revamped_interface() {
-  # shellcheck disable=SC2034
   REVAMPED_UI_NAME=scroll-revamped REVAMPED_UI_VERSION="${SCROLL_REVAMPED_VERSION}" REVAMPED_UI_TAGLINE="the mouse wheel where it belongs"
   if [ -n "${SCROLL_REVAMPED_ACCENT:-}" ]; then
-    # shellcheck disable=SC2034
     REVAMPED_UI_ACCENT_CHOICE="${SCROLL_REVAMPED_ACCENT}" REVAMPED_UI_ACCENT_NAME=SCROLL_REVAMPED_ACCENT
   fi
   # shellcheck source=SCRIPTDIR/../lib/cli.sh
-  . "${REVAMPED_LIB}/cli.sh"
+  . "${REVAMPED_LIB}/cli.sh" || return
   # shellcheck source=SCRIPTDIR/../lib/doctor.sh
   . "${REVAMPED_LIB}/doctor.sh"
 }
 
 scroll_revamped_usage() {
-  scroll_revamped_interface
+  scroll_revamped_interface || return
   revamped_cli_usage_error "$1"
 }
 
@@ -128,39 +128,38 @@ scroll_revamped_doctor_clipboard() {
 }
 
 scroll_revamped_doctor_settings() {
-  scroll_revamped_doctor_settings_rows=$(scroll_revamped_setting_rows)
-  # shellcheck disable=SC2154
+  scroll_revamped_doctor_settings_rows=$(scroll_revamped_setting_rows) || return
   revamped_doctor_settings "${SCROLL_REVAMPED_KINDS}" "${scroll_revamped_doctor_settings_rows}"
 }
 
 scroll_revamped_doctor() {
   revamped_doctor_tmux
   scroll_revamped_doctor_clipboard
-  scroll_revamped_doctor_settings
-  revamped_doctor_gum
-  revamped_doctor_core_tools awk sed tr
-  revamped_doctor_finish
+  scroll_revamped_doctor_settings || return
+  revamped_doctor_gum || return
+  revamped_doctor_core_tools awk sed tr || return
+  revamped_doctor_finish || return
   [ "${REVAMPED_DOCTOR_MISSING}" -eq 0 ] || exit 1
 }
 
 scroll_revamped_list() {
-  scroll_revamped_plan
+  scroll_revamped_plan || return
   if [ -n "${scroll_revamped_json}" ]; then
-    scroll_revamped_json
+    scroll_revamped_json || return
     return 0
   fi
   scroll_revamped_lines
 }
 
 scroll_revamped_apply_command() {
-  scroll_revamped_apply
-  scroll_revamped_count=$(scroll_revamped_bindings)
+  scroll_revamped_apply || return
+  scroll_revamped_count=$(scroll_revamped_bindings) || return
   printf 'Applied. %s keys are bound.\n' "${scroll_revamped_count}"
 }
 
 scroll_revamped_menu() {
-  revamped_cli_require_terminal
-  scroll_revamped_choice=$(revamped_cli_menu "List the bindings" "Apply them now" "Check this machine" "Help")
+  revamped_cli_require_terminal || return
+  scroll_revamped_choice=$(revamped_cli_menu "List the bindings" "Apply them now" "Check this machine" "Help") || exit
   case "${scroll_revamped_choice}" in
   "List the bindings") scroll_revamped_list ;;
   "Apply them now") scroll_revamped_apply_command ;;
@@ -182,18 +181,18 @@ scroll_revamped_dispatch() {
 
 scroll_revamped_known() {
   [ "$1" != --theme ] || return 0
-  scroll_revamped_known_name=$(scroll_revamped_setting_name "$1")
+  scroll_revamped_known_name=$(scroll_revamped_setting_name "$1") || return
   [ -n "${scroll_revamped_known_name}" ] || scroll_revamped_usage "unknown option '$1'"
 }
 
 scroll_revamped_set() {
-  scroll_revamped_set_upper=$(printf '%s\n' "$1" | tr '[:lower:]' '[:upper:]')
+  scroll_revamped_set_upper=$(printf '%s\n' "$1" | tr '[:lower:]' '[:upper:]') || return
   export "SCROLL_REVAMPED_${scroll_revamped_set_upper}=$2"
 }
 
 scroll_revamped_option() {
-  scroll_revamped_option_name=$(scroll_revamped_setting_name "$1")
-  [ -n "${scroll_revamped_option_name}" ] || scroll_revamped_usage "unknown option '$1'"
+  scroll_revamped_option_name=$(scroll_revamped_setting_name "$1") || return
+  [ -n "${scroll_revamped_option_name}" ] || scroll_revamped_usage "unknown option '$1'" || return
   scroll_revamped_set "${scroll_revamped_option_name}" "$2"
 }
 
@@ -209,19 +208,19 @@ scroll_revamped_main() {
     0:--json) scroll_revamped_json=1 ;;
     0:-h | 0:-V | 0:--help | 0:--version) set -- "$@" "${scroll_revamped_arg}" ;;
     0:--theme=*) scroll_revamped_theme="${scroll_revamped_arg#--theme=}" ;;
-    0:--*=*) scroll_revamped_option "${scroll_revamped_arg%%=*}" "${scroll_revamped_arg#*=}" ;;
+    0:--*=*) scroll_revamped_option "${scroll_revamped_arg%%=*}" "${scroll_revamped_arg#*=}" || return ;;
     0:--*)
-      scroll_revamped_known "${scroll_revamped_arg}"
-      [ "${scroll_revamped_count}" -gt 0 ] || scroll_revamped_usage "option '${scroll_revamped_arg}' needs a value"
+      scroll_revamped_known "${scroll_revamped_arg}" || return
+      [ "${scroll_revamped_count}" -gt 0 ] || scroll_revamped_usage "option '${scroll_revamped_arg}' needs a value" || return
       if [ "${scroll_revamped_arg}" = --theme ]; then
         scroll_revamped_theme="$1"
       else
-        scroll_revamped_option "${scroll_revamped_arg}" "$1"
+        scroll_revamped_option "${scroll_revamped_arg}" "$1" || return
       fi
       shift
       scroll_revamped_count=$((scroll_revamped_count - 1))
       ;;
-    0:-?*) scroll_revamped_usage "unknown option '${scroll_revamped_arg}'" ;;
+    0:-?*) scroll_revamped_usage "unknown option '${scroll_revamped_arg}'" || return ;;
     *) set -- "$@" "${scroll_revamped_arg}" ;;
     esac
   done
@@ -231,7 +230,7 @@ scroll_revamped_main() {
 scroll_revamped_run() {
   scroll_revamped_run_theme="$1"
   shift
-  [ -z "${scroll_revamped_json}" ] || [ "${1:-}" = list ] || scroll_revamped_usage "option '--json' works only with list"
+  [ -z "${scroll_revamped_json}" ] || [ "${1:-}" = list ] || scroll_revamped_usage "option '--json' works only with list" || return
   case "${1:-}" in
   apply) scroll_revamped_apply ;;
   check)
@@ -239,8 +238,8 @@ scroll_revamped_run() {
     scroll_revamped_check "$@"
     ;;
   *)
-    scroll_revamped_interface
-    revamped_cli_start "${scroll_revamped_run_theme}"
+    scroll_revamped_interface || return
+    revamped_cli_start "${scroll_revamped_run_theme}" || return
     scroll_revamped_dispatch "$@"
     ;;
   esac

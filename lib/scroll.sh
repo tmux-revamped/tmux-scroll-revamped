@@ -3,11 +3,13 @@
 [ -n "${SCROLL_REVAMPED_SCROLL_LOADED:-}" ] && return 0
 SCROLL_REVAMPED_SCROLL_LOADED=1
 
-# shellcheck source=SCRIPTDIR/state.sh
+# shellcheck source=SCRIPTDIR/../lib/state.sh
 . "${REVAMPED_LIB:?}/state.sh"
-# shellcheck source=SCRIPTDIR/platform.sh
+# shellcheck source=SCRIPTDIR/../lib/tmux.sh
+. "${REVAMPED_LIB}/tmux.sh"
+# shellcheck source=SCRIPTDIR/../lib/platform.sh
 . "${REVAMPED_LIB}/platform.sh"
-# shellcheck source=SCRIPTDIR/command.sh
+# shellcheck source=SCRIPTDIR/../lib/command.sh
 . "${REVAMPED_LIB}/command.sh"
 
 scroll_revamped_format() {
@@ -15,38 +17,33 @@ scroll_revamped_format() {
 }
 
 scroll_revamped_resolve() {
-  env | SCROLL_REVAMPED_ROWS="${SCROLL_REVAMPED_SETTINGS}" SCROLL_REVAMPED_LIVE="$1" awk '
+  scroll_revamped_resolve_rows="${SCROLL_REVAMPED_SETTINGS}" scroll_revamped_resolve_values="$1" awk "${REVAMPED_TMUX_CODEC}"'
     BEGIN {
-      count = split(ENVIRON["SCROLL_REVAMPED_ROWS"], rows, "\n")
-      split(ENVIRON["SCROLL_REVAMPED_LIVE"], live, "\t")
+      count = split(ENVIRON["scroll_revamped_resolve_rows"], rows, "\n")
+      split(ENVIRON["scroll_revamped_resolve_values"], live, "\t")
       for (i = 1; i <= count; i++) {
         split(rows[i], field, "\t")
         name[i] = field[1]
-        value[i] = (live[i] != "") ? live[i] : field[2]
-        want["SCROLL_REVAMPED_" toupper(field[1])] = i
+        value[i] = (live[i] != "") ? live[i] : revamped_encode(field[2])
+        key = "SCROLL_REVAMPED_" toupper(field[1])
+        if (key in ENVIRON) { value[i] = revamped_encode(ENVIRON[key]) }
       }
+      for (i = 1; i <= count; i++) { print name[i] "\t" value[i] }
     }
-    {
-      at = index($0, "=")
-      key = substr($0, 1, at - 1)
-      if (key in want) { value[want[key]] = substr($0, at + 1) }
-    }
-    END { for (i = 1; i <= count; i++) { print name[i] "\t" value[i] } }
   '
 }
 
 scroll_revamped_setting_rows() {
-  scroll_revamped_setting_rows_format=$(scroll_revamped_format)
-  scroll_revamped_setting_rows_live=$(tmux display-message -p "${scroll_revamped_setting_rows_format}" 2>/dev/null) || scroll_revamped_setting_rows_live=""
+  scroll_revamped_setting_rows_format=$(scroll_revamped_format) || return
+  scroll_revamped_setting_rows_live=$(revamped_tmux_fields "${scroll_revamped_setting_rows_format}") || return
   scroll_revamped_resolve "${scroll_revamped_setting_rows_live}"
 }
 
 scroll_revamped_load() {
-  scroll_revamped_load_values=$(scroll_revamped_setting_rows)
+  scroll_revamped_load_values=$(scroll_revamped_setting_rows) || return
   while IFS='	' read -r scroll_revamped_load_name scroll_revamped_load_value; do
-    IFS= read -r "SCROLL_REVAMPED_S_${scroll_revamped_load_name}" <<EOF
-${scroll_revamped_load_value}
-EOF
+    revamped_tmux_decode "${scroll_revamped_load_value}" || return
+    eval "SCROLL_REVAMPED_S_${scroll_revamped_load_name}=\${REVAMPED_TMUX_VALUE}"
   done <<EOF
 ${scroll_revamped_load_values}
 EOF
@@ -83,7 +80,8 @@ scroll_revamped_valid_speed() {
 
 scroll_revamped_emit() {
   for scroll_revamped_emit_arg in "$@"; do
-    SCROLL_REVAMPED_PLAN="${SCROLL_REVAMPED_PLAN}${scroll_revamped_emit_arg}
+    revamped_tmux_word "${scroll_revamped_emit_arg}"
+    SCROLL_REVAMPED_PLAN="${SCROLL_REVAMPED_PLAN}${REVAMPED_TMUX_VALUE}
 "
   done
   SCROLL_REVAMPED_PLAN="${SCROLL_REVAMPED_PLAN}
@@ -158,7 +156,7 @@ scroll_revamped_action() {
 }
 
 scroll_revamped_tool() {
-  scroll_revamped_tool_quoted=$(printf '%s\n' "${REVAMPED_LIB%/lib}/bin/scroll-revamped" | sed "s/'/'\\\\''/g")
+  scroll_revamped_tool_quoted=$(printf '%s\n' "${REVAMPED_LIB%/lib}/bin/scroll-revamped" | sed "s/'/'\\\\''/g") || return
   printf "'%s'\n" "${scroll_revamped_tool_quoted}" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g' -e 's/\$/\\$/g' -e 's/#/##/g'
 }
 
@@ -169,7 +167,7 @@ scroll_revamped_plan_old_wheel() {
   [ "${SCROLL_REVAMPED_S_passthrough_alternate}" != on ] || scroll_revamped_plan_old_wheel_alt='#{alternate_on}'
   [ "${SCROLL_REVAMPED_S_passthrough_mouse}" != on ] || scroll_revamped_plan_old_wheel_mouse='#{mouse_any_flag}'
   [ "${SCROLL_REVAMPED_S_skip_empty}" != on ] || scroll_revamped_plan_old_wheel_hist='#{history_size}'
-  scroll_revamped_plan_old_wheel_tool=$(scroll_revamped_tool)
+  scroll_revamped_plan_old_wheel_tool=$(scroll_revamped_tool) || return
   scroll_revamped_plan_old_wheel_check="${scroll_revamped_plan_old_wheel_tool} check '${scroll_revamped_plan_old_wheel_alt}' '${scroll_revamped_plan_old_wheel_mouse}' '${scroll_revamped_plan_old_wheel_hist}' '#{pane_id}'"
   scroll_revamped_plan_old_wheel_up=$(printf 'if-shell "%s" "%s" "%s"' "${scroll_revamped_plan_old_wheel_check}" 'send-keys -M' 'copy-mode -e ; send-keys -M')
   scroll_revamped_emit bind-key -n WheelUpPane "$1${scroll_revamped_plan_old_wheel_up}"
@@ -181,7 +179,7 @@ scroll_revamped_plan_wheel() {
   scroll_revamped_plan_wheel_prefix=""
   [ "${SCROLL_REVAMPED_S_select_pane}" != on ] || scroll_revamped_plan_wheel_prefix='select-pane -t = ; '
   if ! scroll_revamped_at_least 2.0; then
-    scroll_revamped_plan_old_wheel "${scroll_revamped_plan_wheel_prefix}"
+    scroll_revamped_plan_old_wheel "${scroll_revamped_plan_wheel_prefix}" || return
     return 0
   fi
   scroll_revamped_plan_wheel_cond=$(scroll_revamped_condition)
@@ -308,21 +306,21 @@ scroll_revamped_plan_status() {
 }
 
 scroll_revamped_plan() {
-  scroll_revamped_load
+  scroll_revamped_load || return
   scroll_revamped_plan_raw=$(tmux -V 2>/dev/null) || scroll_revamped_plan_raw=""
-  SCROLL_REVAMPED_TMUX=$(scroll_revamped_parse_version "${scroll_revamped_plan_raw}")
+  SCROLL_REVAMPED_TMUX=$(scroll_revamped_parse_version "${scroll_revamped_plan_raw}") || return
   SCROLL_REVAMPED_COUNT=$(scroll_revamped_valid_speed "${SCROLL_REVAMPED_S_speed}")
   SCROLL_REVAMPED_PLAN=""
   [ "${SCROLL_REVAMPED_S_mouse}" != on ] || scroll_revamped_emit set-option -g mouse on
   scroll_revamped_ticks
-  scroll_revamped_plan_wheel
+  scroll_revamped_plan_wheel || return
   scroll_revamped_plan_copymode
   scroll_revamped_plan_clicks
   scroll_revamped_plan_status
 }
 
 scroll_revamped_apply() {
-  scroll_revamped_plan
+  scroll_revamped_plan || return
   set --
   scroll_revamped_apply_sep=""
   while IFS= read -r scroll_revamped_apply_line; do
@@ -332,7 +330,8 @@ scroll_revamped_apply() {
     fi
     [ -z "${scroll_revamped_apply_sep}" ] || set -- "$@" "${scroll_revamped_apply_sep}"
     scroll_revamped_apply_sep=""
-    set -- "$@" "${scroll_revamped_apply_line}"
+    revamped_tmux_unword "${scroll_revamped_apply_line}" || return
+    set -- "$@" "${REVAMPED_TMUX_VALUE}"
   done <<PLAN
 ${SCROLL_REVAMPED_PLAN}
 PLAN
@@ -346,7 +345,8 @@ scroll_revamped_apply_each() {
   set --
   while IFS= read -r scroll_revamped_apply_each_line; do
     if [ -n "${scroll_revamped_apply_each_line}" ]; then
-      set -- "$@" "${scroll_revamped_apply_each_line}"
+      revamped_tmux_unword "${scroll_revamped_apply_each_line}" || return
+      set -- "$@" "${REVAMPED_TMUX_VALUE}"
       continue
     fi
     [ "$#" -gt 0 ] || continue
@@ -376,26 +376,26 @@ scroll_revamped_check() {
   esac
   scroll_revamped_check_decision=1
   ! scroll_revamped_decide "$1" "$2" "$3" || scroll_revamped_check_decision=0
-  tmux set-option -gq "${SCROLL_REVAMPED_CACHE_KEY}" "${scroll_revamped_check_key}" \; set-option -gq "${SCROLL_REVAMPED_CACHE_VAL}" "${scroll_revamped_check_decision}"
+  tmux set-option -gq "${SCROLL_REVAMPED_CACHE_KEY}" "${scroll_revamped_check_key}" \; set-option -gq "${SCROLL_REVAMPED_CACHE_VAL}" "${scroll_revamped_check_decision}" || return
   return "${scroll_revamped_check_decision}"
 }
 
 scroll_revamped_lines() {
-  printf '%s' "${SCROLL_REVAMPED_PLAN}" | awk 'NF == 0 && line != "" { print line; line = ""; next } NF == 0 { next } { line = (line == "" ? $0 : line " " $0) } END { if (line != "") { print line } }'
+  printf '%s' "${SCROLL_REVAMPED_PLAN}" | awk -v lines="${REVAMPED_TMUX_LINES}" 'index($0, lines) == 1 { $0 = substr($0, length(lines) + 1) } NF == 0 && line != "" { print line; line = ""; next } NF == 0 { next } { line = (line == "" ? $0 : line " " $0) } END { if (line != "") { print line } }'
 }
 
 scroll_revamped_json() {
-  printf '%s' "${SCROLL_REVAMPED_PLAN}" | awk '
-    function quote(s,    out, i, c) {
+  printf '%s' "${SCROLL_REVAMPED_PLAN}" | awk -v lines="${REVAMPED_TMUX_LINES}" '
+    function quote(s, kept,    out, i, c) {
       out = ""
       for (i = 1; i <= length(s); i++) {
         c = substr(s, i, 1)
-        if (c == "\\") { out = out "\\\\" } else if (c == "\"") { out = out "\\\"" } else { out = out c }
+        if (c == "\\" && !kept) { out = out "\\\\" } else if (c == "\"") { out = out "\\\"" } else { out = out c }
       }
       return "\"" out "\""
     }
     /^$/ { if (args != "") { rows = rows (rows == "" ? "" : ",") "[" args "]" } args = ""; next }
-    { args = args (args == "" ? "" : ",") quote($0) }
+    { args = args (args == "" ? "" : ",") (index($0, lines) == 1 ? quote(substr($0, length(lines) + 1), 1) : quote($0, 0)) }
     END {
       if (args != "") { rows = rows (rows == "" ? "" : ",") "[" args "]" }
       print "{\"bindings\":[" rows "]}"
@@ -408,7 +408,7 @@ scroll_revamped_bindings() {
 }
 
 scroll_revamped_setting_name() {
-  scroll_revamped_setting_name_raw=$(printf '%s\n' "${1#--}" | tr '-' '_')
+  scroll_revamped_setting_name_raw=$(printf '%s\n' "${1#--}" | tr '-' '_') || return
   case " ${SCROLL_REVAMPED_NAMES} " in
   *" ${scroll_revamped_setting_name_raw} "*) printf '%s\n' "${scroll_revamped_setting_name_raw}" ;;
   *) printf '\n' ;;

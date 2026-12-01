@@ -1,5 +1,4 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034
 
 # shellcheck source=test/scroll_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/scroll_helpers.bash"
@@ -84,10 +83,10 @@ source "${BATS_TEST_DIRNAME:-.}/scroll_helpers.bash"
   # Arrange
   option indicator on
   option mouse off
-  export REVAMPED_TEST_TMUX_VERSION=3.2
+  local tmux_version=3.2
 
   # Act
-  lib_run scroll 'scroll_revamped_plan; scroll_revamped_lines; export REVAMPED_TEST_TMUX_VERSION=3.1; scroll_revamped_plan; scroll_revamped_lines'
+  REVAMPED_TEST_TMUX_VERSION="${tmux_version}" lib_run scroll 'scroll_revamped_plan; scroll_revamped_lines; export REVAMPED_TEST_TMUX_VERSION=3.1; scroll_revamped_plan; scroll_revamped_lines'
 
   # Assert
   [[ "${lines[0]}" == "bind-key -T copy-mode WheelUpPane send-keys -X scroll-up ; display-message -d 700 'scroll #{scroll_position}/#{history_size}'" ]]
@@ -100,10 +99,11 @@ source "${BATS_TEST_DIRNAME:-.}/scroll_helpers.bash"
   option mouse off
   stub_command wl-copy
   harness_hide pbcopy xclip xsel
-  export REVAMPED_TEST_UNAME_S=Linux REVAMPED_TEST_TMUX_VERSION=3.6
+  local uname_s=Linux
+  local tmux_version=3.6
 
   # Act
-  lib_run scroll 'scroll_revamped_plan; scroll_revamped_lines'
+  REVAMPED_TEST_UNAME_S="${uname_s}" REVAMPED_TEST_TMUX_VERSION="${tmux_version}" lib_run scroll 'scroll_revamped_plan; scroll_revamped_lines'
 
   # Assert
   [[ "${lines[0]}" == "bind-key -T copy-mode MouseDragEnd1Pane send-keys -X copy-pipe-and-cancel wl-copy" ]]
@@ -115,10 +115,10 @@ source "${BATS_TEST_DIRNAME:-.}/scroll_helpers.bash"
   option drag_copy on
   option mouse off
   harness_hide pbcopy wl-copy xclip xsel
-  export REVAMPED_TEST_TMUX_VERSION=3.6
+  local tmux_version=3.6
 
   # Act
-  lib_run scroll 'scroll_revamped_plan; scroll_revamped_lines'
+  REVAMPED_TEST_TMUX_VERSION="${tmux_version}" lib_run scroll 'scroll_revamped_plan; scroll_revamped_lines'
 
   # Assert
   [[ -z "${output}" ]]
@@ -130,10 +130,11 @@ source "${BATS_TEST_DIRNAME:-.}/scroll_helpers.bash"
   option mouse off
   stub_command wl-copy
   harness_hide pbcopy xclip xsel
-  export REVAMPED_TEST_UNAME_S=Linux REVAMPED_TEST_TMUX_VERSION=3.6
+  local uname_s=Linux
+  local tmux_version=3.6
 
   # Act
-  lib_run scroll 'scroll_revamped_plan; scroll_revamped_lines'
+  REVAMPED_TEST_UNAME_S="${uname_s}" REVAMPED_TEST_TMUX_VERSION="${tmux_version}" lib_run scroll 'scroll_revamped_plan; scroll_revamped_lines'
 
   # Assert
   [[ "${lines[0]}" == 'bind-key -n DoubleClick1Pane select-pane -t = ; if-shell -F "#{?#{||:#{pane_in_mode},#{mouse_any_flag}},1,0}" "send-keys -M" "copy-mode -H ; send-keys -X select-word ; run-shell -d 0.3 ; send-keys -X copy-pipe-and-cancel '"'wl-copy'"'"' ]] || false
@@ -150,10 +151,11 @@ source "${BATS_TEST_DIRNAME:-.}/scroll_helpers.bash"
   option mouse off
   stub_command wl-copy
   harness_hide pbcopy xclip xsel
-  export REVAMPED_TEST_UNAME_S=Linux REVAMPED_TEST_TMUX_VERSION=3.1
+  local uname_s=Linux
+  local tmux_version=3.1
 
   # Act
-  lib_run scroll 'scroll_revamped_plan; scroll_revamped_lines'
+  REVAMPED_TEST_UNAME_S="${uname_s}" REVAMPED_TEST_TMUX_VERSION="${tmux_version}" lib_run scroll 'scroll_revamped_plan; scroll_revamped_lines'
 
   # Assert
   [[ -z "${output}" ]]
@@ -164,10 +166,10 @@ source "${BATS_TEST_DIRNAME:-.}/scroll_helpers.bash"
   option click_copy on
   option mouse off
   harness_hide pbcopy wl-copy xclip xsel
-  export REVAMPED_TEST_TMUX_VERSION=3.6
+  local tmux_version=3.6
 
   # Act
-  lib_run scroll 'scroll_revamped_plan; scroll_revamped_lines'
+  REVAMPED_TEST_TMUX_VERSION="${tmux_version}" lib_run scroll 'scroll_revamped_plan; scroll_revamped_lines'
 
   # Assert
   [[ -z "${output}" ]]
@@ -179,7 +181,7 @@ source "${BATS_TEST_DIRNAME:-.}/scroll_helpers.bash"
   stub_command xclip
   stub_command xsel
   harness_hide wl-copy
-  local script='printf "[%s]" "$(REVAMPED_TEST_UNAME_S=Darwin scroll_revamped_clipboard)"; printf "[%s]" "$(REVAMPED_TEST_UNAME_S=Linux scroll_revamped_clipboard)"; rm -f "${BATS_TEST_TMPDIR}/stubs/xclip"; printf "[%s]" "$(REVAMPED_TEST_UNAME_S=Linux scroll_revamped_clipboard)"'
+  local script="printf \"[%s]\" \"\$(REVAMPED_TEST_UNAME_S=Darwin scroll_revamped_clipboard)\"; printf \"[%s]\" \"\$(REVAMPED_TEST_UNAME_S=Linux scroll_revamped_clipboard)\"; rm -f \"\${BATS_TEST_TMPDIR}/stubs/xclip\"; printf \"[%s]\" \"\$(REVAMPED_TEST_UNAME_S=Linux scroll_revamped_clipboard)\""
 
   # Act
   lib_run scroll "${script}"
@@ -192,10 +194,10 @@ source "${BATS_TEST_DIRNAME:-.}/scroll_helpers.bash"
   # Arrange
   option status_wheel on
   option mouse off
-  export REVAMPED_TEST_TMUX_VERSION=2.1
+  local tmux_version=2.1
 
   # Act
-  lib_run scroll 'scroll_revamped_plan; scroll_revamped_lines; export REVAMPED_TEST_TMUX_VERSION=2.0; scroll_revamped_plan; printf "[%s]" "$(scroll_revamped_lines)"'
+  REVAMPED_TEST_TMUX_VERSION="${tmux_version}" lib_run scroll "scroll_revamped_plan; scroll_revamped_lines; export REVAMPED_TEST_TMUX_VERSION=2.0; scroll_revamped_plan; printf \"[%s]\" \"\$(scroll_revamped_lines)\""
 
   # Assert
   [[ "${lines[0]}" == "bind-key -n WheelUpStatus previous-window" ]]
@@ -207,27 +209,27 @@ source "${BATS_TEST_DIRNAME:-.}/scroll_helpers.bash"
   # Arrange
   option wheel on
   option speed 3
-  export REVAMPED_TEST_TMUX_ARGV="${BATS_TEST_TMPDIR}/argv"
+  local tmux_argv="${BATS_TEST_TMPDIR}/argv"
 
   # Act
-  lib_run scroll scroll_revamped_apply
+  REVAMPED_TEST_TMUX_ARGV="${tmux_argv}" lib_run scroll scroll_revamped_apply
 
   # Assert
-  run grep -c '^set-option|-g|mouse|on|;|bind-key' "${REVAMPED_TEST_TMUX_ARGV}"
+  REVAMPED_TEST_TMUX_ARGV="${tmux_argv}" run grep -c '^set-option|-g|mouse|on|;|bind-key' "${tmux_argv}"
   [[ "${output}" == "1" ]]
 }
 
 @test "scroll - apply calls tmux for nothing when nothing is set" {
   # Arrange
   option mouse off
-  export REVAMPED_TEST_TMUX_ARGV="${BATS_TEST_TMPDIR}/argv"
+  local tmux_argv="${BATS_TEST_TMPDIR}/argv"
 
   # Act
-  lib_run scroll scroll_revamped_apply
+  REVAMPED_TEST_TMUX_ARGV="${tmux_argv}" lib_run scroll scroll_revamped_apply
 
   # Assert
   [[ "${status}" -eq 0 ]]
-  run grep -c '^bind-key\|^set-option' "${REVAMPED_TEST_TMUX_ARGV}"
+  REVAMPED_TEST_TMUX_ARGV="${tmux_argv}" run grep -c '^bind-key\|^set-option' "${tmux_argv}"
   [[ "${output}" == "0" ]]
 }
 
@@ -245,7 +247,7 @@ source "${BATS_TEST_DIRNAME:-.}/scroll_helpers.bash"
 
 @test "scroll - json escapes quotes and backslashes" {
   # Arrange
-  local script='SCROLL_REVAMPED_PLAN="$(printf "a\\\\b\nsay \"hi\"\n\n")"; scroll_revamped_json'
+  local script="SCROLL_REVAMPED_PLAN=\"\$(printf \"a\\\\\\\\b\\nsay \\\"hi\\\"\\n\\n\")\"; scroll_revamped_json"
 
   # Act
   lib_run scroll "${script}"
@@ -267,7 +269,7 @@ source "${BATS_TEST_DIRNAME:-.}/scroll_helpers.bash"
 
 @test "scroll - a setting name comes from its long option" {
   # Arrange
-  local script='for o in --wheel --passthrough-alternate --colour; do printf "[%s]" "$(scroll_revamped_setting_name "$o")"; done'
+  local script="for o in --wheel --passthrough-alternate --colour; do printf \"[%s]\" \"\$(scroll_revamped_setting_name \"\$o\")\"; done"
 
   # Act
   lib_run scroll "${script}"
@@ -283,7 +285,7 @@ source "${BATS_TEST_DIRNAME:-.}/scroll_helpers.bash"
   export SCROLL_REVAMPED_SPEED=7
 
   # Act
-  lib_run scroll 'scroll_revamped_load; printf "[%s][%s][%s]" "${SCROLL_REVAMPED_S_speed}" "${SCROLL_REVAMPED_S_granularity}" "${SCROLL_REVAMPED_S_wheel}"'
+  lib_run scroll "scroll_revamped_load; printf \"[%s][%s][%s]\" \"\${SCROLL_REVAMPED_S_speed}\" \"\${SCROLL_REVAMPED_S_granularity}\" \"\${SCROLL_REVAMPED_S_wheel}\""
 
   # Assert
   [[ "${output}" == "[7][page][off]" ]]
@@ -291,7 +293,7 @@ source "${BATS_TEST_DIRNAME:-.}/scroll_helpers.bash"
 
 @test "check - an alternate screen, an app's mouse or an empty scrollback pass the wheel" {
   # Arrange
-  local script='for f in "1 0 5" "0 1 5" "0 0 0" "0 0 5" "0 0 "; do set -- ${f}; if scroll_revamped_decide "$1" "$2" "${3:-}"; then printf p; else printf c; fi; done'
+  local script="for f in \"1 0 5\" \"0 1 5\" \"0 0 0\" \"0 0 5\" \"0 0 \"; do set -- \${f}; if scroll_revamped_decide \"\$1\" \"\$2\" \"\${3:-}\"; then printf p; else printf c; fi; done"
 
   # Act
   lib_run scroll "${script}"
@@ -332,15 +334,15 @@ source "${BATS_TEST_DIRNAME:-.}/scroll_helpers.bash"
   # Arrange
   refuse
   option wheel on
-  export REVAMPED_TEST_TMUX_ARGV="${BATS_TEST_TMPDIR}/argv"
+  local tmux_argv="${BATS_TEST_TMPDIR}/argv"
 
   # Act
-  lib_run scroll scroll_revamped_apply
+  REVAMPED_TEST_TMUX_ARGV="${tmux_argv}" lib_run scroll scroll_revamped_apply
 
   # Assert
   [[ "${status}" -eq 0 ]]
-  run grep -c '|;|' "${REVAMPED_TEST_TMUX_ARGV}"
+  REVAMPED_TEST_TMUX_ARGV="${tmux_argv}" run grep -c '|;|' "${tmux_argv}"
   [[ "${output}" == "0" ]]
-  run grep -c '^bind-key\|^set-option' "${REVAMPED_TEST_TMUX_ARGV}"
+  REVAMPED_TEST_TMUX_ARGV="${tmux_argv}" run grep -c '^bind-key\|^set-option' "${tmux_argv}"
   [[ "${output}" -ge 2 ]]
 }

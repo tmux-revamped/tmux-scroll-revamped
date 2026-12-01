@@ -1,5 +1,10 @@
 # shellcheck shell=bash
-# shellcheck disable=SC2207
+
+_scroll_revamped_reply() {
+  local words
+  words=$(compgen "$@") || :
+  IFS=$'\n' read -r -d '' -a COMPREPLY <<<"${words}" || :
+}
 
 _scroll_revamped() {
   local cur prev
@@ -8,63 +13,63 @@ _scroll_revamped() {
 
   case "${prev}" in
   --theme)
-    COMPREPLY=($(compgen -W "kodougu catppuccin-mocha catppuccin-latte dracula nord gruvbox tokyo-night mono" -- "${cur}"))
+    _scroll_revamped_reply -W "kodougu catppuccin-mocha catppuccin-latte dracula nord gruvbox tokyo-night mono" -- "${cur}" || :
     return
     ;;
   --wheel)
-    COMPREPLY=($(compgen -W "on off" -- "${cur}"))
+    _scroll_revamped_reply -W "on off" -- "${cur}" || :
     return
     ;;
   --passthrough-alternate)
-    COMPREPLY=($(compgen -W "on off" -- "${cur}"))
+    _scroll_revamped_reply -W "on off" -- "${cur}" || :
     return
     ;;
   --passthrough-mouse)
-    COMPREPLY=($(compgen -W "on off" -- "${cur}"))
+    _scroll_revamped_reply -W "on off" -- "${cur}" || :
     return
     ;;
   --skip-empty)
-    COMPREPLY=($(compgen -W "on off" -- "${cur}"))
+    _scroll_revamped_reply -W "on off" -- "${cur}" || :
     return
     ;;
   --select-pane)
-    COMPREPLY=($(compgen -W "on off" -- "${cur}"))
+    _scroll_revamped_reply -W "on off" -- "${cur}" || :
     return
     ;;
   --alt-keys)
-    COMPREPLY=($(compgen -W "arrow page" -- "${cur}"))
+    _scroll_revamped_reply -W "arrow page" -- "${cur}" || :
     return
     ;;
   --mouse)
-    COMPREPLY=($(compgen -W "on off" -- "${cur}"))
+    _scroll_revamped_reply -W "on off" -- "${cur}" || :
     return
     ;;
   --granularity)
-    COMPREPLY=($(compgen -W "line halfpage page" -- "${cur}"))
+    _scroll_revamped_reply -W "line halfpage page" -- "${cur}" || :
     return
     ;;
   --auto-exit)
-    COMPREPLY=($(compgen -W "on off" -- "${cur}"))
+    _scroll_revamped_reply -W "on off" -- "${cur}" || :
     return
     ;;
   --indicator)
-    COMPREPLY=($(compgen -W "on off" -- "${cur}"))
+    _scroll_revamped_reply -W "on off" -- "${cur}" || :
     return
     ;;
   --drag-copy)
-    COMPREPLY=($(compgen -W "on off" -- "${cur}"))
+    _scroll_revamped_reply -W "on off" -- "${cur}" || :
     return
     ;;
   --click-copy)
-    COMPREPLY=($(compgen -W "on off" -- "${cur}"))
+    _scroll_revamped_reply -W "on off" -- "${cur}" || :
     return
     ;;
   --smooth)
-    COMPREPLY=($(compgen -W "on off" -- "${cur}"))
+    _scroll_revamped_reply -W "on off" -- "${cur}" || :
     return
     ;;
   --status-wheel)
-    COMPREPLY=($(compgen -W "on off" -- "${cur}"))
+    _scroll_revamped_reply -W "on off" -- "${cur}" || :
     return
     ;;
   --speed)
@@ -73,7 +78,7 @@ _scroll_revamped() {
   *) ;;
   esac
 
-  COMPREPLY=($(compgen -W "apply list check doctor version help --json --theme --wheel --passthrough-alternate --passthrough-mouse --skip-empty --select-pane --alt-keys --mouse --speed --granularity --auto-exit --indicator --drag-copy --click-copy --smooth --status-wheel" -- "${cur}"))
+  _scroll_revamped_reply -W "apply list check doctor version help --json --theme --wheel --passthrough-alternate --passthrough-mouse --skip-empty --select-pane --alt-keys --mouse --speed --granularity --auto-exit --indicator --drag-copy --click-copy --smooth --status-wheel" -- "${cur}" || :
 }
 
 complete -F _scroll_revamped scroll-revamped

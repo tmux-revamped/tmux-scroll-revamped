@@ -1,5 +1,4 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2030,SC2031
 
 # shellcheck source=test/helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/helpers.bash"
@@ -11,10 +10,11 @@ setup() {
 }
 
 transcript() {
+  local -a shell
+  read -r -a shell <<<"${REVAMPED_TEST_SHELL:-sh}"
   local flow="$1"
   shift
-  # shellcheck disable=SC2086
-  run ${REVAMPED_TEST_SHELL:-sh} "${REVAMPED_TESTS_DIR}/../bin/scroll-revamped" "$@"
+  run "${shell[@]}" "${REVAMPED_TESTS_DIR}/../bin/scroll-revamped" "$@"
   TRANSCRIPT="$(printf '$ scroll-revamped%s\n%s\nexit %s\n' "${*:+ $*}" "${output}" "${status}" | steady)"
   local system
   system="$(/usr/bin/uname -s)"
@@ -31,7 +31,7 @@ transcript() {
 steady() {
   sed -E \
     -e 's#/[^ ,]+#<path>#g' \
-    -e 's/(gnu|bsd|uutils|busybox|mawk)( [0-9][0-9.]*)?$/<flavor>/' \
+    -e 's/, (gnu|bsd|uutils|busybox|mawk|unknown)( [0-9][0-9.]*)?$/, <flavor>/' \
     -e 's/^scroll-revamped [0-9]+\.[0-9]+\.[0-9]+$/scroll-revamped <version>/'
 }
 
@@ -105,10 +105,11 @@ steady() {
 @test "golden - list" {
   # Arrange
   local flow=list
-  export SCROLL_REVAMPED_WHEEL=on SCROLL_REVAMPED_SPEED=3
+  local scroll_revamped_wheel=on
+  local scroll_revamped_speed=3
 
   # Act
-  transcript "${flow}" list
+  SCROLL_REVAMPED_WHEEL="${scroll_revamped_wheel}" SCROLL_REVAMPED_SPEED="${scroll_revamped_speed}" transcript "${flow}" list
 
   # Assert
   diff -u "${GOLDEN}" <(printf '%s\n' "${TRANSCRIPT}")
@@ -117,10 +118,11 @@ steady() {
 @test "golden - list as JSON" {
   # Arrange
   local flow=list-json
-  export SCROLL_REVAMPED_WHEEL=on SCROLL_REVAMPED_SPEED=3
+  local scroll_revamped_wheel=on
+  local scroll_revamped_speed=3
 
   # Act
-  transcript "${flow}" list --json
+  SCROLL_REVAMPED_WHEEL="${scroll_revamped_wheel}" SCROLL_REVAMPED_SPEED="${scroll_revamped_speed}" transcript "${flow}" list --json
 
   # Assert
   diff -u "${GOLDEN}" <(printf '%s\n' "${TRANSCRIPT}")

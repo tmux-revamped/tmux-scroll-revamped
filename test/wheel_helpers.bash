@@ -1,11 +1,10 @@
 #!/usr/bin/env bash
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034,SC2154
 
 # shellcheck source=test/tmux_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/tmux_helpers.bash"
 
-UP=64
-DOWN=65
+export UP=64
+export DOWN=65
 STATUS_ROW=30
 
 screens() {
@@ -64,7 +63,7 @@ file_holds() {
 
 setup() {
   ROOT="$(cd "${BATS_TEST_DIRNAME}/.." && pwd)"
-  STUBS="${BATS_TEST_TMPDIR}/stubs"
+  STUBS="${BATS_TEST_TMPDIR:?}/stubs"
   export HOME="${BATS_TEST_TMPDIR}/home"
   mkdir -p "${HOME}" "${STUBS}"
   cat >"${STUBS}/reader" <<'READER'
@@ -111,7 +110,7 @@ setting() {
 }
 
 history() {
-  tmux send-keys -t "$1" 'i=0; while [ $i -lt 120 ]; do echo row$i; i=$((i+1)); done' Enter
+  tmux send-keys -t "$1" "i=0; while [ \$i -lt 120 ]; do echo row\$i; i=\$((i+1)); done" Enter
   wait_for pane_shows "$1" row119
 }
 
