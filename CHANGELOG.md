@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.3.1](https://github.com/tmux-revamped/tmux-scroll-revamped/compare/v3.3.0...v3.3.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* meet the family's lint and test rules ([8b7581d](https://github.com/tmux-revamped/tmux-scroll-revamped/commit/8b7581de138ef41b1847fc9f5daff2396e1b8945))
+
 # [3.3.0](https://github.com/tmux-revamped/tmux-scroll-revamped/compare/v3.2.1...v3.3.0) (2026-11-19)
 
 
