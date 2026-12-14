@@ -253,3 +253,17 @@ source "${BATS_TEST_DIRNAME:-.}/scroll_helpers.bash"
   # Assert
   [[ "${output}" == "[on]" ]]
 }
+
+@test "scroll - an empty plan argument reaches tmux as one empty argument, one command at a time" {
+  # Arrange
+  local tmux_argv="${BATS_TEST_TMPDIR}/argv"
+
+  # Act
+  REVAMPED_TEST_TMUX_ARGV="${tmux_argv}" lib_run scroll 'scroll_revamped_emit set-option -g @a ""; scroll_revamped_emit set-option -g @b 1; scroll_revamped_apply_each'
+
+  # Assert
+  [[ "${status}" -eq 0 ]]
+  run cat "${tmux_argv}"
+  [[ "${output}" == "set-option|-g|@a|
+set-option|-g|@b|1" ]]
+}

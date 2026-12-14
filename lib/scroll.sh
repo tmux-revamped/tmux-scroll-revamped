@@ -81,7 +81,7 @@ scroll_revamped_valid_speed() {
 scroll_revamped_emit() {
   for scroll_revamped_emit_arg in "$@"; do
     revamped_tmux_word "${scroll_revamped_emit_arg}"
-    SCROLL_REVAMPED_PLAN="${SCROLL_REVAMPED_PLAN}${REVAMPED_TMUX_VALUE}
+    SCROLL_REVAMPED_PLAN="${SCROLL_REVAMPED_PLAN}${REVAMPED_TMUX_VALUE:-${SCROLL_REVAMPED_EMPTY}}
 "
   done
   SCROLL_REVAMPED_PLAN="${SCROLL_REVAMPED_PLAN}
@@ -330,6 +330,7 @@ scroll_revamped_apply() {
     fi
     [ -z "${scroll_revamped_apply_sep}" ] || set -- "$@" "${scroll_revamped_apply_sep}"
     scroll_revamped_apply_sep=""
+    [ "${scroll_revamped_apply_line}" != "${SCROLL_REVAMPED_EMPTY}" ] || scroll_revamped_apply_line=""
     revamped_tmux_unword "${scroll_revamped_apply_line}" || return
     set -- "$@" "${REVAMPED_TMUX_VALUE}"
   done <<PLAN
@@ -345,6 +346,7 @@ scroll_revamped_apply_each() {
   set --
   while IFS= read -r scroll_revamped_apply_each_line; do
     if [ -n "${scroll_revamped_apply_each_line}" ]; then
+      [ "${scroll_revamped_apply_each_line}" != "${SCROLL_REVAMPED_EMPTY}" ] || scroll_revamped_apply_each_line=""
       revamped_tmux_unword "${scroll_revamped_apply_each_line}" || return
       set -- "$@" "${REVAMPED_TMUX_VALUE}"
       continue
