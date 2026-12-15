@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.3.2](https://github.com/tmux-revamped/tmux-scroll-revamped/compare/v3.3.1...v3.3.2) (2026-12-15)
+
+
+### Bug Fixes
+
+* keep an empty plan argument as one argument ([3968c84](https://github.com/tmux-revamped/tmux-scroll-revamped/commit/3968c8498d4f4c18cf6d2156f6ad82a7f5647ef8))
+
 ## [3.3.1](https://github.com/tmux-revamped/tmux-scroll-revamped/compare/v3.3.0...v3.3.1) (2026-12-01)
 
 
