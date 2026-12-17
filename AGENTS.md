@@ -7,7 +7,7 @@ Guidance for anyone, human or agent, changing tmux-scroll-revamped. What it is a
 ## Layout
 
 | Path | Holds |
-|:-----|:------|
+| :----- | :------ |
 | [`scroll-revamped.tmux`](scroll-revamped.tmux) | The entry point TPM runs: it runs `bin/scroll-revamped apply` |
 | [`bin/scroll-revamped`](bin/scroll-revamped) | The command: `apply`, `list`, `check`, `doctor`, `version`, `help` and the menu. `apply` and `check` run without loading the interface modules |
 | [`lib/scroll.sh`](lib/scroll.sh) | Reading the settings, the version checks, the binding plan and the `check` decision with its cache |

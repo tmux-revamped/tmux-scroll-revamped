@@ -1,6 +1,6 @@
-<div align="center">
+<h1 align="center">tmux-scroll-revamped</h1>
 
-# tmux-scroll-revamped
+<div align="center">
 
 <strong>Send the mouse wheel to apps that scroll themselves and into tmux copy-mode everywhere else.</strong>
 
@@ -40,7 +40,7 @@ A full-screen app on the alternate screen, such as vim, less, htop or Claude Cod
 ### Prerequisites
 
 | Tool | Version | Used for |
-|:-----|:--------|:---------|
+| :----- | :-------- | :--------- |
 | tmux | 3.2 or later | the family floor; the bindings also build on tmux 1.9 to 3.1, with the fallbacks under How it decides |
 | clipboard tool | optional | `@scroll_revamped_drag_copy` and `@scroll_revamped_click_copy`: `pbcopy` on macOS, `wl-copy`, `xclip` or `xsel` on Linux |
 | gum | optional | the menu, tables and colours of `scroll-revamped`; without it every command prints plain text |
@@ -75,7 +75,7 @@ run-shell ~/.tmux/plugins/tmux-scroll-revamped/scroll-revamped.tmux
 With `@scroll_revamped_wheel` on, scroll: over vim, less, htop or a full-screen app the wheel scrolls the app, and over a shell prompt it scrolls the tmux history. The plugin also turns tmux's `mouse` option on; set `@scroll_revamped_mouse` to `off` to manage it yourself.
 
 | Command | What it does |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `scroll-revamped apply` | Binds the wheel now; the entry point runs it when tmux loads the plugin |
 | `scroll-revamped list` | Prints every binding apply would make; `--json` prints one object |
 | `scroll-revamped check ALT MOUSE HISTORY PANE` | Decides one wheel tick on tmux before 2.0: exits 0 to pass it to the app, 1 to enter copy-mode |
@@ -85,7 +85,7 @@ With `@scroll_revamped_wheel` on, scroll: over vim, less, htop or a full-screen 
 | `scroll-revamped` | On a terminal, a menu |
 
 | tmux option | Default | Meaning |
-|:------------|:--------|:--------|
+| :------------ | :-------- | :-------- |
 | `@scroll_revamped_wheel` | `off` | `on` binds the root-table `WheelUpPane` and `WheelDownPane` that route the wheel; `off` leaves tmux's own wheel in place |
 | `@scroll_revamped_passthrough_alternate` | `on` | Pass the wheel to an app on the alternate screen; `off` sends those panes into copy-mode |
 | `@scroll_revamped_passthrough_mouse` | `on` | Pass the wheel to an app that asked for the mouse |
@@ -111,7 +111,7 @@ Every option is also a command option with dashes, such as `--skip-empty on`, an
 `WheelUpPane` checks one condition: the pane is on the alternate screen, or its app asked for the mouse, or the pane is already in a mode. When it holds, the wheel event goes to the pane with `send-keys -M`; otherwise tmux enters copy-mode with `copy-mode -e`, which leaves again when you scroll back to the bottom. `WheelDownPane` always forwards the event, so it scrolls the app or the open copy-mode.
 
 | tmux | Routing |
-|:-----|:--------|
+| :----- | :-------- |
 | 3.1 and later | One format with the `#{\|\|:}` and `#{&&:}` operators |
 | 2.0 to 3.0 | The same condition built from nested `#{?}` |
 | 1.9 | `scroll-revamped check` runs on each tick, and its answer is cached per pane state in `@scroll_revamped_cache_key` and `@scroll_revamped_cache_val` |
@@ -172,19 +172,19 @@ Speed, granularity, auto-exit and the indicator rebind the wheel in the `copy-mo
 The plugin is POSIX `sh`. CI runs every suite on each row below.
 
 | Shell | Status |
-|:------|:-------|
+| :------ | :------- |
 | `dash`, `/bin/sh` on macOS | Supported |
 | `bash` 3.2 and 5.x, the system's `zsh` and Homebrew's | Supported |
 
 | System | Status |
-|:-------|:-------|
+| :------- | :------- |
 | macOS | Tahoe on Apple Silicon and Intel, with the tools it ships, Homebrew's GNU tools and Homebrew's uutils |
 | Linux | Ubuntu 26.04 on x86_64 and arm64, with GNU coreutils, uutils and BusyBox |
 
 ## Development
 
 | Command | What it runs |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `make fmt` | shfmt `-i 2` on every script |
 | `make lint` | shfmt, ShellCheck, mandoc, yamllint and actionlint, at zero findings |
 | `make test` | The bats suites under the system `sh` |
@@ -211,7 +211,7 @@ This plugin is one member of the tmux-revamped family. Every member carries the 
 A defect found in one member is hunted across all of them before the fix is called done.
 
 | Member | What it does |
-|---|---|
+| --- | --- |
 | [`tmux-autoreload-revamped`](https://github.com/tmux-revamped/tmux-autoreload-revamped) | Edit your tmux config, save, and watch it reload itself, no key, no command |
 | [`tmux-battery-revamped`](https://github.com/tmux-revamped/tmux-battery-revamped) | Battery status for your tmux status bar, without ever blocking the status render |
 | [`tmux-bluetooth-revamped`](https://github.com/tmux-revamped/tmux-bluetooth-revamped) | Every connected Bluetooth device and its battery in your tmux status bar, without blocking the render |

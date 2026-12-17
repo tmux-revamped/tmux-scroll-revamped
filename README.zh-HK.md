@@ -1,6 +1,6 @@
-<div align="center">
+<h1 align="center">tmux-scroll-revamped</h1>
 
-# tmux-scroll-revamped
+<div align="center">
 
 <strong>把滑鼠滾輪交給會自己捲動的應用程式，其他情況進入 tmux 複製模式。</strong>
 
@@ -40,7 +40,7 @@ vim、less、htop 或 Claude Code 等在後備畫面上執行的全螢幕應用�
 ### 前提條件
 
 | 工具 | 版本 | 用途 |
-|:-----|:--------|:---------|
+| :----- | :-------- | :--------- |
 | tmux | 3.2 或以上 | 系列的最低版本；在 tmux 1.9 至 3.1 上亦能用判斷方式中的後備方案建立綁定 |
 | 剪貼簿工具 | 可選 | 用於 `@scroll_revamped_drag_copy` 和 `@scroll_revamped_click_copy`：macOS 上的 `pbcopy`，Linux 上的 `wl-copy`、`xclip` 或 `xsel` |
 | gum | 可選 | `scroll-revamped` 的選單、表格和顏色；沒有它，所有命令都輸出純文字 |
@@ -75,7 +75,7 @@ run-shell ~/.tmux/plugins/tmux-scroll-revamped/scroll-revamped.tmux
 開啟 `@scroll_revamped_wheel` 後直接捲動：在 vim、less、htop 等全螢幕應用程式上捲動的是應用程式，在 shell 提示字元上捲動的是 tmux 記錄。插件亦會開啟 tmux 的 `mouse` 選項；想自己管理時把 `@scroll_revamped_mouse` 設為 `off`。
 
 | 命令 | 作用 |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `scroll-revamped apply` | 立即綁定滾輪；插件載入時入口點會執行它 |
 | `scroll-revamped list` | 列出 apply 會做的每個綁定；`--json` 輸出一個物件 |
 | `scroll-revamped check ALT MOUSE HISTORY PANE` | 在 tmux 2.0 之前判斷一次捲動：交給應用程式時以 0 結束，進入複製模式時以 1 結束 |
@@ -85,7 +85,7 @@ run-shell ~/.tmux/plugins/tmux-scroll-revamped/scroll-revamped.tmux
 | `scroll-revamped` | 在終端機上顯示選單 |
 
 | tmux 選項 | 預設值 | 含義 |
-|:------------|:--------|:--------|
+| :------------ | :-------- | :-------- |
 | `@scroll_revamped_wheel` | `off` | `on` 綁定負責分配滾輪的根表 `WheelUpPane` 和 `WheelDownPane`；`off` 保留 tmux 自己的滾輪 |
 | `@scroll_revamped_passthrough_alternate` | `on` | 把滾輪交給後備畫面上的應用程式；`off` 時這些窗格亦進入複製模式 |
 | `@scroll_revamped_passthrough_mouse` | `on` | 把滾輪交給要求使用滑鼠的應用程式 |
@@ -111,7 +111,7 @@ run-shell ~/.tmux/plugins/tmux-scroll-revamped/scroll-revamped.tmux
 `WheelUpPane` 只檢查一個條件：窗格在後備畫面上，或其應用程式要求使用滑鼠，或窗格已處於某種模式。條件成立時，滾輪事件用 `send-keys -M` 交給窗格；否則 tmux 用 `copy-mode -e` 進入複製模式，捲回底部時會自動離開。`WheelDownPane` 總是轉發事件，因此捲動的是應用程式或已開啟的複製模式。
 
 | tmux | 分配方式 |
-|:-----|:--------|
+| :----- | :-------- |
 | 3.1 或以後 | 使用 `#{\|\|:}` 和 `#{&&:}` 運算子的單一格式 |
 | 2.0 至 3.0 | 用巢狀的 `#{?}` 組成同一個條件 |
 | 1.9 | 每次捲動都執行 `scroll-revamped check`，並按窗格狀態把結果快取在 `@scroll_revamped_cache_key` 和 `@scroll_revamped_cache_val` 中 |
@@ -172,19 +172,19 @@ run-shell ~/.tmux/plugins/tmux-scroll-revamped/scroll-revamped.tmux
 插件是 POSIX `sh`。CI 在下列每一行上執行全部測試。
 
 | Shell | 狀態 |
-|:------|:-------|
+| :------ | :------- |
 | `dash`、macOS 上的 `/bin/sh` | 支援 |
 | `bash` 3.2 和 5.x、系統內建的 `zsh` 和 Homebrew 的 `zsh` | 支援 |
 
 | 系統 | 狀態 |
-|:-------|:-------|
+| :------- | :------- |
 | macOS | Apple Silicon 和 Intel 上的 Tahoe，使用內建的工具、Homebrew 的 GNU 工具和 Homebrew 的 uutils |
 | Linux | x86_64 和 arm64 上的 Ubuntu 26.04，使用 GNU coreutils、uutils 和 BusyBox |
 
 ## 開發
 
 | 指令 | 執行內容 |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `make fmt` | 對每個腳本執行 shfmt `-i 2` |
 | `make lint` | shfmt、ShellCheck、mandoc、yamllint 和 actionlint，零警告 |
 | `make test` | 在系統 `sh` 下執行 bats 測試 |
@@ -211,7 +211,7 @@ run-shell ~/.tmux/plugins/tmux-scroll-revamped/scroll-revamped.tmux
 在一個成員中發現的缺陷，要在全部成員中排查後才算修正完成。
 
 | 成員 | 功能 |
-|---|---|
+| --- | --- |
 | [`tmux-autoreload-revamped`](https://github.com/tmux-revamped/tmux-autoreload-revamped) | 編輯並儲存 tmux 設定後，它會自動重新載入，毋須按鍵，也毋須指令 |
 | [`tmux-battery-revamped`](https://github.com/tmux-revamped/tmux-battery-revamped) | 在 tmux 狀態列顯示電池狀態，從不阻塞狀態列繪製 |
 | [`tmux-bluetooth-revamped`](https://github.com/tmux-revamped/tmux-bluetooth-revamped) | 在 tmux 狀態列顯示每部已連接的藍牙裝置及其電量，不阻塞繪製 |

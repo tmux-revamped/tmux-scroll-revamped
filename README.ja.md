@@ -1,6 +1,6 @@
-<div align="center">
+<h1 align="center">tmux-scroll-revamped</h1>
 
-# tmux-scroll-revamped
+<div align="center">
 
 <strong>マウスホイールを、自分でスクロールするアプリへ送り、それ以外では tmux のコピーモードに入ります。</strong>
 
@@ -40,7 +40,7 @@ vim、less、htop、Claude Code のように代替画面で動く全画面アプ
 ### 前提条件
 
 | ツール | バージョン | 用途 |
-|:-----|:--------|:---------|
+| :----- | :-------- | :--------- |
 | tmux | 3.2 以降 | ファミリー共通の最低バージョン。tmux 1.9 から 3.1 でも、判断のしかたに書いた代替手段で割り当てを組み立てます |
 | クリップボードのツール | 任意 | `@scroll_revamped_drag_copy` と `@scroll_revamped_click_copy` 用。macOS では `pbcopy`、Linux では `wl-copy`、`xclip`、`xsel` |
 | gum | 任意 | `scroll-revamped` のメニュー、表、色。なくてもすべてのコマンドがプレーンテキストで動きます |
@@ -75,7 +75,7 @@ run-shell ~/.tmux/plugins/tmux-scroll-revamped/scroll-revamped.tmux
 `@scroll_revamped_wheel` を `on` にしてスクロールします。vim、less、htop などの全画面アプリの上ではアプリがスクロールし、シェルのプロンプトの上では tmux の履歴がスクロールします。プラグインは tmux の `mouse` オプションも `on` にします。自分で管理するときは `@scroll_revamped_mouse` を `off` にします。
 
 | コマンド | 動作 |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `scroll-revamped apply` | ホイールを今すぐ割り当てます。プラグインの読み込み時にエントリーポイントが実行します |
 | `scroll-revamped list` | apply が行う割り当てをすべて表示します。`--json` で 1 つのオブジェクトを出力します |
 | `scroll-revamped check ALT MOUSE HISTORY PANE` | tmux 2.0 より前で 1 回のスクロールを判断します。アプリへ渡すときは 0、コピーモードに入るときは 1 で終わります |
@@ -85,7 +85,7 @@ run-shell ~/.tmux/plugins/tmux-scroll-revamped/scroll-revamped.tmux
 | `scroll-revamped` | 端末ではメニュー |
 
 | tmux オプション | 既定値 | 意味 |
-|:------------|:--------|:--------|
+| :------------ | :-------- | :-------- |
 | `@scroll_revamped_wheel` | `off` | `on` でホイールを振り分けるルートテーブルの `WheelUpPane` と `WheelDownPane` を割り当てます。`off` では tmux 自身のホイールのままです |
 | `@scroll_revamped_passthrough_alternate` | `on` | 代替画面のアプリにホイールを渡します。`off` ではそのペインもコピーモードに入ります |
 | `@scroll_revamped_passthrough_mouse` | `on` | マウスを求めたアプリにホイールを渡します |
@@ -111,7 +111,7 @@ run-shell ~/.tmux/plugins/tmux-scroll-revamped/scroll-revamped.tmux
 `WheelUpPane` は 1 つの条件を調べます。ペインが代替画面にあるか、アプリがマウスを求めたか、ペインがすでにモードにあるかです。成り立つときはホイールのイベントを `send-keys -M` でペインに送り、成り立たないときは `copy-mode -e` でコピーモードに入ります。このコピーモードは最下部まで戻ると抜けます。`WheelDownPane` は常にイベントを送るので、アプリか開いているコピーモードがスクロールします。
 
 | tmux | 振り分け |
-|:-----|:--------|
+| :----- | :-------- |
 | 3.1 以降 | `#{\|\|:}` と `#{&&:}` の演算子を使う 1 つのフォーマット |
 | 2.0 から 3.0 | 同じ条件を入れ子の `#{?}` で組み立てます |
 | 1.9 | スクロールごとに `scroll-revamped check` を実行し、その答えをペインの状態ごとに `@scroll_revamped_cache_key` と `@scroll_revamped_cache_val` に保存します |
@@ -172,19 +172,19 @@ run-shell ~/.tmux/plugins/tmux-scroll-revamped/scroll-revamped.tmux
 プラグインは POSIX `sh` です。CI は下の各行ですべてのテストを実行します。
 
 | シェル | 状態 |
-|:------|:-------|
+| :------ | :------- |
 | `dash`、macOS の `/bin/sh` | 対応 |
 | `bash` 3.2 と 5.x、システムの `zsh` と Homebrew の `zsh` | 対応 |
 
 | システム | 状態 |
-|:-------|:-------|
+| :------- | :------- |
 | macOS | Apple Silicon と Intel の Tahoe。付属のツール、Homebrew の GNU ツール、Homebrew の uutils で確認 |
 | Linux | x86_64 と arm64 の Ubuntu 26.04。GNU coreutils、uutils、BusyBox で確認 |
 
 ## 開発
 
 | コマンド | 実行内容 |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `make fmt` | すべてのスクリプトに shfmt `-i 2` をかけます |
 | `make lint` | shfmt、ShellCheck、mandoc、yamllint、actionlint を、指摘ゼロで通します |
 | `make test` | システムの `sh` で bats のテスト |
@@ -211,7 +211,7 @@ macOS では、`brew bundle` を実行すると、これらのターゲットが
 あるメンバーで見つかった不具合は、修正完了とする前に全メンバーで同じ不具合を探します。
 
 | メンバー | 機能 |
-|---|---|
+| --- | --- |
 | [`tmux-autoreload-revamped`](https://github.com/tmux-revamped/tmux-autoreload-revamped) | tmuxの設定を編集して保存するだけで、キーもコマンドも使わずに自動で再読み込みされます |
 | [`tmux-battery-revamped`](https://github.com/tmux-revamped/tmux-battery-revamped) | tmuxのステータスバーに電池の状態を表示し、ステータスの描画を一切止めません |
 | [`tmux-bluetooth-revamped`](https://github.com/tmux-revamped/tmux-bluetooth-revamped) | 接続中のすべてのBluetooth機器とその電池残量をtmuxのステータスバーに表示し、描画を止めません |
