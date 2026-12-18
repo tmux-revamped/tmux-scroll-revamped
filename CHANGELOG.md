@@ -1,5 +1,11 @@
 # Changelog
 
+## [3.3.3](https://github.com/tmux-revamped/tmux-scroll-revamped/compare/v3.3.2...v3.3.3) (2026-12-18)
+
+### Bug Fixes
+
+* offer no file after a fish option's value ([ffeedac](https://github.com/tmux-revamped/tmux-scroll-revamped/commit/ffeedac71c6835c8c10f6e4b49de305b6ce70a26))
+
 ## [3.3.2](https://github.com/tmux-revamped/tmux-scroll-revamped/compare/v3.3.1...v3.3.2) (2026-12-15)
 
 ### Bug Fixes
