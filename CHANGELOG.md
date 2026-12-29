@@ -1,5 +1,11 @@
 # Changelog
 
+## [3.3.4](https://github.com/tmux-revamped/tmux-scroll-revamped/compare/v3.3.3...v3.3.4) (2026-12-29)
+
+### Bug Fixes
+
+* **ci:** keep node_modules out of coverage gate ([8d37f6a](https://github.com/tmux-revamped/tmux-scroll-revamped/commit/8d37f6ad62b5c1f6131e406d5149a2057f7f935f))
+
 ## [3.3.3](https://github.com/tmux-revamped/tmux-scroll-revamped/compare/v3.3.2...v3.3.3) (2026-12-18)
 
 ### Bug Fixes
