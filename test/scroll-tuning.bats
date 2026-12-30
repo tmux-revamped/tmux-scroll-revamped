@@ -181,7 +181,7 @@ source "${BATS_TEST_DIRNAME:-.}/scroll_helpers.bash"
   stub_command xclip
   stub_command xsel
   harness_hide wl-copy
-  local script="printf \"[%s]\" \"\$(REVAMPED_TEST_UNAME_S=Darwin scroll_revamped_clipboard)\"; printf \"[%s]\" \"\$(REVAMPED_TEST_UNAME_S=Linux scroll_revamped_clipboard)\"; rm -f \"\${BATS_TEST_TMPDIR}/stubs/xclip\"; printf \"[%s]\" \"\$(REVAMPED_TEST_UNAME_S=Linux scroll_revamped_clipboard)\""
+  local script="printf \"[%s]\" \"\$(REVAMPED_TEST_UNAME_S=Darwin scroll_revamped_clipboard)\"; printf \"[%s]\" \"\$(REVAMPED_TEST_UNAME_S=Linux scroll_revamped_clipboard)\"; mv -f \"\${BATS_TEST_TMPDIR}/stubs/xclip\" \"\${BATS_TEST_TMPDIR}/xclip.gone\"; printf \"[%s]\" \"\$(REVAMPED_TEST_UNAME_S=Linux scroll_revamped_clipboard)\""
 
   # Act
   lib_run scroll "${script}"
